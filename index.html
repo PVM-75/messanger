@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>VLESS Filter · pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --light-bg: #f8f9fa;
+            --light-surface: #ffffff;
+            --light-border: #e9ecef;
+            --light-text: #212529;
+            --light-text-secondary: #6c757d;
+            --light-accent: #0d6efd;
+            --light-accent-hover: #0b5ed7;
+            --light-danger: #dc3545;
+            --light-success: #198754;
+            
+            --dark-bg: #1a1b1e;
+            --dark-surface: #2c2d31;
+            --dark-border: #3e3f44;
+            --dark-text: #e9ecef;
+            --dark-text-secondary: #9ca3af;
+            --dark-accent: #3b82f6;
+            --dark-accent-hover: #2563eb;
+            --dark-danger: #ef4444;
+            --dark-success: #22c55e;
+            
+            --bg: var(--dark-bg);
+            --surface: var(--dark-surface);
+            --border: var(--dark-border);
+            --text: var(--dark-text);
+            --text-secondary: var(--dark-text-secondary);
+            --accent: var(--dark-accent);
+            --accent-hover: var(--dark-accent-hover);
+            --danger: var(--dark-danger);
+            --success: var(--dark-success);
+        }
+
+        body.light-theme {
+            --bg: var(--light-bg);
+            --surface: var(--light-surface);
+            --border: var(--light-border);
+            --text: var(--light-text);
+            --text-secondary: var(--light-text-secondary);
+            --accent: var(--light-accent);
+            --accent-hover: var(--light-accent-hover);
+            --danger: var(--light-danger);
+            --success: var(--light-success);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.4;
+            min-height: 100vh;
+            transition: background-color 0.2s, color 0.2s;
+            overflow-y: scroll;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        .countries-grid::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .keys-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0.75rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.5rem 0;
+        }
+
+        .header h1 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .theme-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.4rem 0.8rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .theme-btn:hover {
+            background: var(--hover);
+            border-color: var(--accent);
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 14px;
+            padding: 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+
+        .upload-area:hover {
+            background: var(--hover);
+            border-color: var(--accent);
+        }
+
+        .upload-area.dragover {
+            background: var(--hover);
+            border-color: var(--accent);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+            color: var(--text-secondary);
+        }
+
+        .upload-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .file-name {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            word-break: break-word;
+            color: var(--accent);
+        }
+
+        .url-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .url-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .filter-section {
+            margin-bottom: 1.2rem;
+        }
+
+        .filter-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.7rem;
+            letter-spacing: 0.3px;
+        }
+
+        .countries-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.4rem;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 0.2rem 0.4rem 0.2rem 0.2rem;
+        }
+
+        @media (min-width: 768px) {
+            .countries-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .countries-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .country-chip {
+            padding: 0.5rem 0.3rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .country-chip:hover {
+            background: var(--hover);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .country-chip:active {
+            transform: translateY(0);
+        }
+
+        .country-chip.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .tags-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .tag-chip {
+            flex: 1;
+            padding: 0.6rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tag-chip:hover {
+            background: var(--hover);
+            border-color: var(--accent);
+        }
+
+        .tag-chip:active {
+            transform: scale(0.98);
+        }
+
+        .tag-chip.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .ping-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .ping-control input {
+            flex: 1;
+            min-width: 0;
+            padding: 0.3rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .ping-control input:focus {
+            border-color: var(--accent);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn {
+            padding: 0.7rem 1rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--hover);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            border: none;
+        }
+
+        .btn-success:hover {
+            opacity: 0.9;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: none;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-group-horizontal {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-group-horizontal .btn {
+            flex: 1;
+        }
+
+        .status-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+
+        .status-info {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            word-break: break-word;
+        }
+
+        .status-info strong {
+            color: var(--text);
+        }
+
+        .keys-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.25rem;
+        }
+
+        .key-item {
+            padding: 0.8rem;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 8px;
+            margin: 0.25rem 0;
+        }
+
+        .key-item:last-child {
+            border-bottom: none;
+        }
+
+        .key-item:hover {
+            background: var(--hover);
+            transform: translateX(2px);
+        }
+
+        .key-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .key-country {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+
+        .badge.tag {
+            background: var(--accent);
+            color: white;
+            border: none;
+        }
+
+        .badge.ping-good {
+            background: var(--success);
+            color: white;
+            border: none;
+        }
+
+        .badge.ping-slow {
+            background: #f59e0b;
+            color: white;
+            border: none;
+        }
+
+        .badge.ping-bad {
+            background: var(--danger);
+            color: white;
+            border: none;
+        }
+
+        .key-full {
+            display: none;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: var(--bg);
+            border-radius: 8px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            word-break: break-all;
+            border: 1px solid var(--border);
+        }
+
+        .key-item.expanded .key-full {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .no-results {
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .progress {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 0.5rem 0 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            .grid {
+                display: grid;
+                gap: 1.5rem;
+                grid-template-columns: 350px 1fr;
+            }
+
+            .panel {
+                margin-bottom: 0;
+            }
+
+            .url-group {
+                flex-direction: row;
+            }
+
+            .btn-group {
+                flex-direction: row;
+            }
+
+            .btn-group-horizontal {
+                flex-direction: row;
+            }
+
+            .status-bar {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .countries-grid {
+                grid-template-columns: repeat(3, 1fr);
+                max-height: 250px;
+            }
+
+            .keys-list {
+                max-height: 500px;
+            }
+        }
+    </style>
+</head>
+<body class="dark-theme">
+<div class="container">
+    <div class="header">
+        <h1>vless·filter</h1>
+        <button class="theme-btn" id="themeBtn">🌓 Тема</button>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <div class="upload-area" id="dropZone">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">Нажмите или перетащите .txt</div>
+                <input type="file" id="fileInput" accept=".txt" hidden>
+                <div class="file-name" id="fileNameDisplay"></div>
+            </div>
+
+            <div class="url-group">
+                <input type="url" id="urlInput" class="url-input" placeholder="https://...">
+                <button class="btn btn-primary btn-block" id="loadUrlBtn">Загрузить</button>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">🌍 Страны</div>
+                <div class="countries-grid" id="countriesGrid"></div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">🏷 Теги</div>
+                <div class="tags-group">
+                    <span class="tag-chip" data-tag="VK">VK</span>
+                    <span class="tag-chip" data-tag="YA">YA</span>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">📶 Макс. пинг</div>
+                <div class="ping-control">
+                    <input type="number" id="pingInput" value="600" min="0" step="10">
+                    <span>мс</span>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">🔍 Поиск</div>
+                <input type="text" id="searchInput" class="search-input" placeholder="Страна...">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" id="applyBtn">Применить</button>
+                <button class="btn" id="resetBtn">Сбросить</button>
+            </div>
+
+            <div class="btn-group-horizontal">
+                <button class="btn btn-success" id="pingBtn">📡 Пинг</button>
+                <button class="btn btn-danger" id="removeBtn">🗑 Чистка</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="status-bar">
+                <span class="status-info" id="statusInfo">Не загружено</span>
+                <button class="btn" id="copyBtn" disabled>Копировать</button>
+            </div>
+
+            <div id="progressContainer" class="progress hidden">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="keys-list" id="resultsList">
+                <div class="no-results">📄 Загрузите подписку</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const COUNTRIES = [
+            'Armenia', 'Belgium', 'Canada', 'Czechia', 'Estonia', 'Finland',
+            'France', 'Germany', 'Italy', 'Japan', 'Latvia', 'Netherlands',
+            'Poland', 'Russia', 'Singapore', 'Sweden', 'Switzerland', 'Ukraine', 'USA',
+            'Anycast-IP'
+        ];
+
+        let keys = [];
+        let filtered = [];
+        let source = '';
+        let pings = new Map();
+        
+        let activeTags = new Set();
+        let activeCountries = new Set();
+        let searchQuery = '';
+
+        const dom = {
+            dropZone: document.getElementById('dropZone'),
+            fileInput: document.getElementById('fileInput'),
+            fileName: document.getElementById('fileNameDisplay'),
+            statusInfo: document.getElementById('statusInfo'),
+            resultsList: document.getElementById('resultsList'),
+            copyBtn: document.getElementById('copyBtn'),
+            applyBtn: document.getElementById('applyBtn'),
+            resetBtn: document.getElementById('resetBtn'),
+            pingBtn: document.getElementById('pingBtn'),
+            removeBtn: document.getElementById('removeBtn'),
+            pingInput: document.getElementById('pingInput'),
+            searchInput: document.getElementById('searchInput'),
+            urlInput: document.getElementById('urlInput'),
+            loadUrlBtn: document.getElementById('loadUrlBtn'),
+            themeBtn: document.getElementById('themeBtn'),
+            countriesGrid: document.getElementById('countriesGrid'),
+            progress: document.getElementById('progressContainer'),
+            progressFill: document.getElementById('progressFill')
+        };
+
+        const countryChips = [];
+        COUNTRIES.forEach(country => {
+            const chip = document.createElement('span');
+            chip.className = 'country-chip';
+            chip.textContent = country;
+            chip.dataset.country = country;
+            chip.onclick = () => {
+                chip.classList.toggle('active');
+                if (activeCountries.has(country)) {
+                    activeCountries.delete(country);
+                } else {
+                    activeCountries.add(country);
+                }
+            };
+            dom.countriesGrid.appendChild(chip);
+            countryChips.push(chip);
+        });
+
+        const tagChips = document.querySelectorAll('.tag-chip');
+        tagChips.forEach(chip => {
+            chip.onclick = () => {
+                const tag = chip.dataset.tag;
+                chip.classList.toggle('active');
+                if (activeTags.has(tag)) {
+                    activeTags.delete(tag);
+                } else {
+                    activeTags.add(tag);
+                }
+            };
+        });
+
+        const utils = {
+            showMessage: (msg, isError = false) => {
+                const div = document.createElement('div');
+                div.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: ${isError ? 'var(--danger)' : 'var(--success)'};
+                    color: white;
+                    padding: 0.8rem 1.5rem;
+                    border-radius: 30px;
+                    font-size: 0.9rem;
+                    z-index: 1000;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                    max-width: 90%;
+                    text-align: center;
+                    animation: slideDown 0.3s ease;
+                `;
+                div.textContent = msg;
+                document.body.appendChild(div);
+                setTimeout(() => {
+                    div.style.animation = 'slideUp 0.3s ease';
+                    setTimeout(() => div.remove(), 300);
+                }, 2000);
+            },
+
+            extractCountry: (key) => {
+                if (key.includes('%20Anycast-IP%20') || key.includes('Anycast-IP') || key.includes('%20Anycast-IP')) {
+                    return 'Anycast-IP';
+                }
+                
+                const match = key.match(/#.*%20([A-Za-zА-Яа-я-]+)%20/) || 
+                             key.match(/#.*%20([A-Za-zА-Яа-я-]+)$/) ||
+                             key.match(/#.*%20([A-Za-zА-Яа-я-]+)%5B/);
+                
+                if (match && match[1]) {
+                    return match[1];
+                }
+                
+                const upperKey = key.toUpperCase();
+                if (upperKey.includes('%20VK') || upperKey.endsWith('VK') || upperKey.includes(' VK')) {
+                    return 'No name';
+                }
+                if (upperKey.includes('%20YA') || upperKey.endsWith('YA') || upperKey.includes(' YA')) {
+                    return 'No name';
+                }
+                
+                return 'No name';
+            },
+
+            extractTag: (key) => {
+                const upper = key.toUpperCase();
+                if (upper.includes('%20VK') || upper.endsWith('VK') || upper.includes(' VK')) return 'VK';
+                if (upper.includes('%20YA') || upper.endsWith('YA') || upper.includes(' YA')) return 'YA';
+                return '';
+            },
+
+            extractNameFromKey: (key) => {
+                const country = utils.extractCountry(key);
+                const tag = utils.extractTag(key);
+                return tag ? `${country} ${tag}` : country;
+            },
+
+            // Функция для добавления номера в название ключа
+            addNumberToKeyName: (key, number) => {
+                // Находим часть с названием в ключе
+                const match = key.match(/#(.*?)(?:%20VK|%20YA|VK|YA)?$/);
+                if (!match) return key;
+                
+                const namePart = match[1];
+                const tag = utils.extractTag(key);
+                
+                // Формируем новое название с номером
+                const newName = tag ? 
+                    key.replace(/(#.*?)(%20VK|%20YA|VK|YA)?$/, `$1-${number}$2`) :
+                    key.replace(/#(.*?)$/, `#$1-${number}`);
+                
+                return newName;
+            },
+
+            // Функция для обработки дубликатов
+            processDuplicates: (keysList) => {
+                const nameCount = new Map();
+                const keyGroups = new Map();
+                
+                // Группируем ключи по названию
+                keysList.forEach(key => {
+                    const name = utils.extractNameFromKey(key);
+                    if (!keyGroups.has(name)) {
+                        keyGroups.set(name, []);
+                    }
+                    keyGroups.get(name).push(key);
+                });
+                
+                // Создаем новый массив ключей с измененными названиями
+                const processedKeys = [];
+                
+                keyGroups.forEach((group, name) => {
+                    if (group.length === 1) {
+                        // Если только один ключ, оставляем как есть
+                        processedKeys.push(group[0]);
+                    } else {
+                        // Если несколько, добавляем номера
+                        group.forEach((key, index) => {
+                            const newKey = utils.addNumberToKeyName(key, index + 1);
+                            processedKeys.push(newKey);
+                        });
+                    }
+                });
+                
+                return processedKeys;
+            },
+
+            sortByPing: (arr) => {
+                return [...arr].sort((a, b) => {
+                    const pingA = pings.get(a) ?? 9999;
+                    const pingB = pings.get(b) ?? 9999;
+                    return pingA - pingB;
+                });
+            }
+        };
+
+        function updateInfo() {
+            if (source) {
+                dom.statusInfo.innerHTML = `📄 <strong>${source}</strong> · ${keys.length} ключей · после фильтра ${filtered.length}`;
+                dom.fileName.textContent = source;
+            } else {
+                dom.statusInfo.innerHTML = 'Не загружено';
+                dom.fileName.textContent = '';
+            }
+        }
+
+        function render() {
+            if (!filtered.length) {
+                dom.resultsList.innerHTML = `<div class="no-results">${keys.length ? '🔍 Нет ключей по фильтрам' : '📄 Загрузите подписку'}</div>`;
+                dom.copyBtn.disabled = true;
+                return;
+            }
+
+            const sorted = utils.sortByPing(filtered);
+            
+            let html = '';
+
+            sorted.forEach(key => {
+                const ping = pings.get(key);
+                const displayName = utils.extractNameFromKey(key);
+                const tag = utils.extractTag(key);
+                
+                let pingClass = '', pingText = '⏳ не измерен';
+                
+                if (ping !== undefined) {
+                    if (ping === -1) {
+                        pingClass = 'ping-bad';
+                        pingText = '💀 мёртв';
+                    } else {
+                        pingText = `${ping}мс`;
+                        pingClass = ping < 200 ? 'ping-good' : ping < 400 ? 'ping-slow' : 'ping-bad';
+                    }
+                }
+                
+                html += `
+                    <div class="key-item" onclick="this.classList.toggle('expanded')">
+                        <div class="key-header">
+                            <span class="key-country">${displayName}</span>
+                            ${tag ? `<span class="badge tag">${tag}</span>` : ''}
+                            <span class="badge ${pingClass}">${pingText}</span>
+                        </div>
+                        <div class="key-full">${key}</div>
+                    </div>
+                `;
+            });
+
+            dom.resultsList.innerHTML = html;
+            dom.copyBtn.disabled = false;
+        }
+
+        function applyFilters() {
+            if (!keys.length) return;
+
+            let result = [...keys];
+
+            if (activeCountries.size) {
+                result = result.filter(k => activeCountries.has(utils.extractCountry(k)));
+            }
+
+            if (activeTags.size) {
+                result = result.filter(k => activeTags.has(utils.extractTag(k)));
+            }
+
+            if (searchQuery) {
+                const q = searchQuery.toLowerCase();
+                result = result.filter(k => {
+                    const country = utils.extractCountry(k).toLowerCase();
+                    const tag = utils.extractTag(k).toLowerCase();
+                    return country.includes(q) || tag.includes(q);
+                });
+            }
+
+            const maxPing = parseInt(dom.pingInput.value);
+            if (!isNaN(maxPing) && maxPing > 0 && pings.size) {
+                result = result.filter(k => {
+                    const p = pings.get(k);
+                    return p && p !== -1 && p <= maxPing;
+                });
+            }
+
+            filtered = result;
+            updateInfo();
+            render();
+        }
+
+        function resetFilters() {
+            activeTags.clear();
+            activeCountries.clear();
+            searchQuery = '';
+            
+            tagChips.forEach(c => c.classList.remove('active'));
+            countryChips.forEach(c => c.classList.remove('active'));
+            dom.searchInput.value = '';
+            dom.pingInput.value = '600';
+            
+            if (keys.length) {
+                filtered = [...keys];
+                updateInfo();
+                render();
+            }
+        }
+
+        function removeDead() {
+            if (!keys.length) return;
+            
+            const alive = keys.filter(k => {
+                const p = pings.get(k);
+                return p && p !== -1;
+            });
+            
+            const deadCount = keys.length - alive.length;
+            
+            if (deadCount > 0) {
+                keys = alive;
+                pings.clear();
+                resetFilters();
+                utils.showMessage(`✅ Удалено ${deadCount} мёртвых ключей`);
+            } else {
+                utils.showMessage('💡 Мёртвых ключей нет');
+            }
+        }
+
+        async function measurePing() {
+            if (!keys.length) {
+                utils.showMessage('❌ Сначала загрузите ключи', true);
+                return;
+            }
+
+            dom.pingBtn.disabled = true;
+            dom.progress.classList.remove('hidden');
+            
+            pings.clear();
+            const BATCH_SIZE = 3;
+            let completed = 0;
+
+            for (let i = 0; i < keys.length; i += BATCH_SIZE) {
+                const batch = keys.slice(i, i + BATCH_SIZE);
+                
+                await Promise.all(batch.map(async key => {
+                    try {
+                        const start = performance.now();
+                        const controller = new AbortController();
+                        const timeout = setTimeout(() => controller.abort(), 3000);
+                        
+                        await fetch('http://connectivitycheck.gstatic.com/generate_204', {
+                            method: 'HEAD',
+                            mode: 'no-cors',
+                            signal: controller.signal
+                        });
+                        
+                        clearTimeout(timeout);
+                        pings.set(key, Math.round(performance.now() - start));
+                    } catch {
+                        pings.set(key, -1);
+                    }
+                }));
+                
+                completed += batch.length;
+                dom.progressFill.style.width = `${(completed / keys.length) * 100}%`;
+            }
+
+            dom.pingBtn.disabled = false;
+            dom.progress.classList.add('hidden');
+            utils.showMessage(`📡 Пинг измерен: ${pings.size} ключей`);
+            applyFilters();
+        }
+
+        async function loadFromUrl() {
+            const url = dom.urlInput.value.trim();
+            if (!url) {
+                utils.showMessage('❌ Введите ссылку', true);
+                return;
+            }
+
+            try { new URL(url); } catch {
+                utils.showMessage('❌ Некорректная ссылка', true);
+                return;
+            }
+
+            dom.loadUrlBtn.disabled = true;
+            dom.loadUrlBtn.textContent = '⏳';
+
+            try {
+                const response = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(url));
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                
+                let text = await response.text();
+                
+                try {
+                    if (/^[A-Za-z0-9+/=]+$/.test(text) && text.length % 4 === 0) {
+                        text = atob(text);
+                    }
+                } catch {}
+                
+                const loaded = text.split('\n')
+                    .map(l => l.trim())
+                    .filter(l => l && !l.startsWith('#') && l.startsWith('vless://'));
+
+                if (!loaded.length) throw new Error('Нет VLESS ключей');
+
+                // Обрабатываем дубликаты
+                keys = utils.processDuplicates(loaded);
+                source = new URL(url).hostname;
+                pings.clear();
+                resetFilters();
+                utils.showMessage(`✅ Загружено ${loaded.length} ключей`);
+                
+            } catch (err) {
+                utils.showMessage(`❌ Ошибка: ${err.message}`, true);
+            } finally {
+                dom.loadUrlBtn.disabled = false;
+                dom.loadUrlBtn.textContent = 'Загрузить';
+            }
+        }
+
+        async function loadFromFile(file) {
+            const text = await file.text();
+            const loaded = text.split('\n')
+                .map(l => l.trim())
+                .filter(l => l && l.startsWith('vless://'));
+
+            if (!loaded.length) {
+                utils.showMessage('❌ Нет VLESS ключей', true);
+                return;
+            }
+
+            // Обрабатываем дубликаты
+            keys = utils.processDuplicates(loaded);
+            source = file.name;
+            pings.clear();
+            resetFilters();
+            utils.showMessage(`✅ Загружено ${loaded.length} ключей`);
+        }
+
+        dom.dropZone.onclick = () => dom.fileInput.click();
+        
+        dom.dropZone.ondragover = (e) => {
+            e.preventDefault();
+            dom.dropZone.classList.add('dragover');
+        };
+        
+        dom.dropZone.ondragleave = () => dom.dropZone.classList.remove('dragover');
+        
+        dom.dropZone.ondrop = (e) => {
+            e.preventDefault();
+            dom.dropZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file?.name.endsWith('.txt')) loadFromFile(file);
+            else utils.showMessage('❌ Нужен .txt файл', true);
+        };
+
+        dom.fileInput.onchange = (e) => {
+            if (e.target.files[0]) loadFromFile(e.target.files[0]);
+        };
+
+        dom.loadUrlBtn.onclick = loadFromUrl;
+        
+        dom.urlInput.onkeypress = (e) => {
+            if (e.key === 'Enter') loadFromUrl();
+        };
+
+        dom.applyBtn.onclick = applyFilters;
+        dom.resetBtn.onclick = resetFilters;
+        dom.pingBtn.onclick = measurePing;
+        dom.removeBtn.onclick = removeDead;
+        
+        dom.searchInput.oninput = (e) => {
+            searchQuery = e.target.value;
+        };
+
+        dom.copyBtn.onclick = async () => {
+            if (!filtered.length) return;
+            await navigator.clipboard.writeText(filtered.join('\n'));
+            dom.copyBtn.textContent = '✓';
+            setTimeout(() => {
+                dom.copyBtn.textContent = 'Копировать';
+            }, 1500);
+        };
+
+        dom.themeBtn.onclick = () => {
+            document.body.classList.toggle('light-theme');
+            dom.themeBtn.textContent = document.body.classList.contains('light-theme') ? '🌙 Тёмная' : '🌓 Светлая';
+        };
+    })();
+</script>
+</body>
+</html>
